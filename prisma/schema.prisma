@@ -1,0 +1,498 @@
+// THIS FILE WAS AUTOMATICALLY GENERATED FROM Dump20250920.sql
+// Please review the schema for defaults or complex expressions that could not be translated automatically.
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum EnumChapterFileMappingAttachmentType {
+  VIDEO
+  IMAGE
+  PDF
+}
+
+enum EnumChapterQuestionMappingQuestionType {
+  TEXT
+  MULTIPLE_CHOICE
+}
+
+enum EnumUserGender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+enum EnumUserObgPg {
+  COMPLETED
+  NOT_COMPLETED
+  MBBS_GRADUATE
+  NOT_SPECIFIED
+}
+
+enum EnumUserObgResident {
+  FIRST_YEAR
+  SECOND_YEAR
+  THIRD_YEAR
+  SR
+  MBBS_GRADUATE
+  NOT_SPECIFIED
+}
+
+enum EnumUserInterest {
+  OBG_PRACTICE
+  SS_EXAM
+  NOT_SPECIFIED
+  UNIVERSITY_EXAM
+}
+
+enum EnumUserCourseMappingCourseStatus {
+  PENDING
+  APPROVED
+}
+
+enum EnumUserDeviceTokenMappingDeviceType {
+  NA
+  ANDROID
+  IOS
+  WEB
+}
+
+model Carousel {
+  id          String    @id
+  title       String
+  description String?
+  thumbnail   String?
+  active      Int?      @default(1)
+  created_at  DateTime?
+  updated_at  DateTime?
+
+  @@map("carousel")
+}
+
+model Chapter {
+  id                  String               @id
+  name                String
+  brief_description   String?
+  required_trophies   String?
+  image               String?
+  active              Int?                 @default(1)
+  created_at          DateTime?
+  updated_at          DateTime?
+  chapterfilemappings ChapterFileMapping[]
+
+  chapterquestionmappings ChapterQuestionMapping[]
+
+  chapterquestionmappingexternals ChapterQuestionMappingExternal[]
+
+  grandtestresults GrandTestResult[]
+
+  @@map("chapter")
+}
+
+model ChapterFileMapping {
+  id              String                                @id
+  chapter_id      String?
+  chapter         Chapter?                              @relation(fields: [chapter_id], references: [id])
+  attachment_type EnumChapterFileMappingAttachmentType?
+  file_url        String?
+  total_duration  String?
+  file_order      String?
+  file_name       String?
+  active          Int?                                  @default(1)
+  created_at      DateTime?
+  updated_at      DateTime?
+
+  @@index([chapter_id])
+  @@map("chapter_file_mapping")
+}
+
+model ChapterFileMappingExternal {
+  id              String    @id
+  chapter_id      String?
+  chapter_file_id String?
+  active          Int?      @default(1)
+  created_at      DateTime?
+  updated_at      DateTime?
+
+  @@map("chapter_file_mapping_external")
+}
+
+model ChapterQuestionMapping {
+  id                              String                                 @id
+  chapter_id                      String?
+  chapter                         Chapter?                               @relation(fields: [chapter_id], references: [id])
+  question                        String
+  question_type                   EnumChapterQuestionMappingQuestionType
+  active                          Boolean                                @default(true)
+  created_at                      DateTime?
+  updated_at                      DateTime?
+  chapterquestionmappingexternals ChapterQuestionMappingExternal[]
+
+  @@index([chapter_id])
+  @@map("chapter_question_mapping")
+}
+
+model ChapterQuestionMappingExternal {
+  id          String                  @id
+  chapter_id  String?
+  chapter     Chapter?                @relation(fields: [chapter_id], references: [id])
+  question_id String?
+  question    ChapterQuestionMapping? @relation(fields: [question_id], references: [id])
+  ques_order  String?
+  active      Boolean                 @default(true)
+  created_at  DateTime?
+  updated_at  DateTime?
+
+  @@index([chapter_id])
+  @@index([question_id])
+  @@map("chapter_question_mapping_external")
+}
+
+model ChapterSectionMapping {
+  id         String    @id
+  chapter_id String
+  section_id String
+  active     Int?      @default(1)
+  created_at DateTime?
+  updated_at DateTime?
+
+  @@index([section_id])
+  @@index([chapter_id])
+  @@map("chapter_section_mapping")
+}
+
+model Coupon {
+  id                  String    @id
+  coupon_name         String?
+  description         String?
+  discount_percentage Int?
+  coupon_validity     DateTime?
+  active              Int?      @default(1)
+  created_at          DateTime?
+  updated_at          DateTime?
+
+  @@map("coupon")
+}
+
+model Course {
+  id            String    @id
+  title         String
+  description   String?
+  thumbnail     String?
+  file_path     String?
+  is_published  Int       @default(1)
+  goal_id       String?
+  user_id       String?
+  is_sortcourse Int?
+  active        Int?      @default(1)
+  created_at    DateTime?
+  updated_at    DateTime?
+
+  @@map("course")
+}
+
+model CourseDurationPriceMapping {
+  id         String    @id
+  course_id  String
+  duration   Int       @default(0)
+  price      Int       @default(0)
+  active     Int?      @default(1)
+  created_at DateTime?
+  updated_at DateTime?
+
+  @@index([course_id])
+  @@map("course_duration_price_mapping")
+}
+
+model CourseSectionMapping {
+  id         String    @id
+  course_id  String
+  section_id String
+  active     Int?      @default(1)
+  created_at DateTime?
+  updated_at DateTime?
+
+  @@index([course_id])
+  @@index([section_id])
+  @@map("course_section_mapping")
+}
+
+model CourseTagMapping {
+  id         String    @id
+  course_id  String
+  tag_value  String
+  tag_type   String
+  active     Int?      @default(1)
+  created_at DateTime?
+  updated_at DateTime?
+
+  @@index([course_id])
+  @@map("course_tag_mapping")
+}
+
+model Event {
+  id         String    @id
+  title      String
+  thumbnail  String?
+  active     Int?      @default(1)
+  created_at DateTime?
+  updated_at DateTime?
+
+  @@map("event")
+}
+
+model Goal {
+  id         String    @id
+  goal_name  String
+  active     Int?      @default(1)
+  created_at DateTime?
+  updated_at DateTime?
+
+  @@map("goal")
+}
+
+model GrandTestResult {
+  id              String    @id
+  chapter_id      String
+  chapter         Chapter   @relation(fields: [chapter_id], references: [id], onDelete: Cascade)
+  email           String
+  username        String
+  total_score     Int
+  total_correct   Int
+  total_incorrect Int
+  rank            Int
+  created_at      DateTime?
+  updated_at      DateTime?
+  batch_id        Int       @default(1)
+  active          Int?
+
+  @@index([chapter_id])
+  @@map("grand_test_result")
+}
+
+model Institute {
+  id       String  @id
+  ins_name String?
+
+  @@map("institute")
+}
+
+model Notification {
+  id           String    @id
+  notification String
+  active       Int?      @default(1)
+  created_at   DateTime?
+  updated_at   DateTime?
+
+  @@map("notification")
+}
+
+model Payment {
+  id             String    @id
+  transaction_id String
+  amount         Int       @default(0)
+  order_id       String?
+  invoice_id     String?
+  payment_method String?
+  card_id        String?
+  email          String?
+  contact        String?
+  status         String?
+  currency       String?
+  fee            Int?      @default(0)
+  tax            Int?      @default(0)
+  user_id        String
+  active         Int?      @default(1)
+  created_at     DateTime?
+  updated_at     DateTime?
+
+  @@map("payment")
+}
+
+model QuestionAnswerMapping {
+  id          String    @id
+  question_id String?
+  options     String?
+  is_true     Int?
+  description String?
+  active      Int?
+  created_at  DateTime?
+  updated_at  DateTime?
+
+  @@index([question_id])
+  @@map("question_answer_mapping")
+}
+
+model QuestionOptionFileMapping {
+  id          String    @id
+  question_id String?
+  option_id   String?
+  type_col    String?   @map("type")
+  file_url    String?
+  file_name   String?
+  active      Int?      @default(1)
+  created_at  DateTime?
+  updated_at  DateTime?
+
+  @@index([question_id])
+  @@index([option_id])
+  @@map("question_option_file_mapping")
+}
+
+model Section {
+  id          String    @id
+  name        String
+  description String?
+  image       String?
+  active      Int?      @default(1)
+  created_at  DateTime?
+  updated_at  DateTime?
+
+  @@map("section")
+}
+
+model TestResponse {
+  id         String    @id
+  user_id    String?
+  json_data  String?
+  active     Int?      @default(1)
+  created_at DateTime?
+  updated_at DateTime?
+
+  @@index([user_id])
+  @@map("test_response")
+}
+
+model TestResponseChapterMapping {
+  id         String    @id
+  course_id  String?
+  section_id String?
+  chapter_id String?
+  test_id    String?
+  active     Int?      @default(1)
+  created_at DateTime?
+  updated_at DateTime?
+
+  @@index([course_id])
+  @@index([section_id])
+  @@index([chapter_id])
+  @@index([test_id])
+  @@map("test_response_chapter_mapping")
+}
+
+model Testimonial {
+  id          String    @id
+  title       String
+  description String?
+  thumbnail   String?
+  video_url   String?
+  active      Int?      @default(1)
+  created_at  DateTime?
+  updated_at  DateTime?
+
+  @@map("testimonial")
+}
+
+model User {
+  id                      String               @id
+  first_name              String
+  last_name               String
+  gender                  EnumUserGender?
+  city                    String?
+  pincode                 Int?
+  email                   String?
+  number                  String?
+  password                String?
+  is_profile_completed    Int?                 @default(0)
+  is_onboarding_completed Int?                 @default(0)
+  active                  Int?                 @default(1)
+  is_admin                Int?                 @default(0)
+  refresh_token           String?
+  channel                 String?
+  ip_address              String?
+  login_count             Int?                 @default(0)
+  device_info             String?
+  obg_pg                  EnumUserObgPg?       @default(NOT_SPECIFIED)
+  obg_resident            EnumUserObgResident? @default(NOT_SPECIFIED)
+  interest                EnumUserInterest?    @default(NOT_SPECIFIED)
+  created_at              DateTime?
+  updated_at              DateTime?
+
+  @@map("user")
+}
+
+model UserCourseMapping {
+  id                     String                             @id
+  user_id                String
+  course_id              String
+  expiry_date            DateTime?
+  course_status          EnumUserCourseMappingCourseStatus?
+  duration               Int                                @default(0)
+  payment_transaction_id String?
+  coupon                 String?
+  purchase_count         Int?                               @default(0)
+  active                 Int?                               @default(1)
+  created_at             DateTime?
+  updated_at             DateTime?
+
+  @@index([user_id])
+  @@index([course_id])
+  @@map("user_course_mapping")
+}
+
+model UserDeviceTokenMapping {
+  id           String                               @id
+  user_id      String?
+  device_token String?
+  device_type  EnumUserDeviceTokenMappingDeviceType @default(NA)
+  active       Int                                  @default(1)
+  created_at   DateTime?
+  updated_at   DateTime?
+
+  @@index([user_id])
+  @@map("user_device_token_mapping")
+}
+
+model UserFeatureMapping {
+  id         String    @id
+  user_id    String
+  feature_id String
+  type_col   String?   @map("type")
+  active     Int?      @default(1)
+  created_at DateTime?
+  updated_at DateTime?
+
+  @@index([user_id])
+  @@index([feature_id])
+  @@map("user_feature_mapping")
+}
+
+model UserVideoDurationMapping {
+  id         String    @id
+  user_id    String
+  file_id    String?
+  duration   String?
+  active     Int?      @default(1)
+  created_at DateTime?
+  updated_at DateTime?
+
+  @@index([user_id])
+  @@index([file_id])
+  @@map("user_video_duration_mapping")
+}
+
+model VerificationOtp {
+  id         String    @id
+  email      String?
+  otp        String?
+  is_used    Boolean   @default(false)
+  active     Int?      @default(1)
+  created_at DateTime?
+  updated_at DateTime?
+
+  @@map("verification_otp")
+}
